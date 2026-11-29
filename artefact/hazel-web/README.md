@@ -8,4 +8,4 @@ bash serve.sh          # serves www/ at http://localhost:8000/
 bash serve.sh 9000     # another port
 ```
 
-Then open <http://localhost:8000/> in Chrome or Firefox.
+Then open <http://localhost:8000/> in a browser.
