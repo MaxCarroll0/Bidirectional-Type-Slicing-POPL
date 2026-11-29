@@ -25,15 +25,13 @@ curl --proto '=https' --tlsv1.2 -sSf -L \
 
 ## Check without Nix
 
+Dependencies:
+
+- Agda 2.8.0
+- Agda standard library 2.3
+
 1. Install Agda 2.8.0.
 2. `git clone --branch v2.3 https://github.com/agda/agda-stdlib`
 3. Add the path of `agda-stdlib/standard-library.agda-lib` to
    `~/.agda/libraries`.
 4. Run `agda -W error all.agda` in this directory.
-
-## Interactive use
-
-```
-nix develop
-agda all.agda
-```
