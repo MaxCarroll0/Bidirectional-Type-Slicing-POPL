@@ -275,7 +275,7 @@ Minimal slices are not unique, and some are actually larger than others in the s
 
 Our aim was therefore to classify the space of minimal slices and to find or approximate one efficiently. Ranking slices by size is computationally hard, and this does not even consider further tradeoffs beyond absolute size, such as the branching factor within slices and the locality of omitted code / assumptions; we leave exploration of these empirical considerations to future work.
 
-\subsection{Set Cover Reduction} The NP-hardness argument is as follows: by constructing a reduction from the NP-hard set cover optimisation, as in \cref{fig:nphard}, and described below:
+The NP-hardness argument is as follows: by constructing a reduction from the NP-hard set cover optimisation, as in \cref{fig:nphard}, and described below:
 \begin{itemize}
   \item Encode a universe $U = \{1,\dots,n\}$ as a type $\tau = 1 \times \cdots \times 1$ ($n$ factors, one position per element)
 \item Encode each of $m$-many sets $S_j$ in the set cover problem by an assumption $x_j : T_j \sqsubseteq \tau$ in $\Gamma$ with $T_j$ defined by the $i$th projection of $T_j$ being $1$ if and only if $i \in S_j$.
