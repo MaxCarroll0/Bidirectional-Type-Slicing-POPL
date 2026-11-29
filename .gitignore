@@ -22,6 +22,6 @@ figures/
 .\#*
 
 dist/
-!export/main-diff-vs-submission.pdf
+export/
 POPL-2027-author-response*
 conditional-acceptance-cover.md
