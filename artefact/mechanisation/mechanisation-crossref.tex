@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\af}[1]{\texttt{#1}}                 % agda file / identifier
+\newcommand{\yes}{\textbf{mechanised}}
+\newcommand{\partialm}{\textit{partial}}
+\newcommand{\paper}{\textit{pen-and-paper}}
+\newcommand{\removed}{\textit{not mechanised}}
+\newcommand{\fp}[1]{\nolinkurl{#1}}              % file path: breaks at /
+\emergencystretch=2em
+
+\title{Bidirectional Type Slicing:\\ Mechanisation Cross-Reference}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-3.5em}
+
+\section{Overview}
+This document overviews the mechanisation and links each numbered result (theorem, lemma, definition,
+counterexample) of the paper to its value in the accompanying Agda
+mechanisation, which type-checks under \af{all.agda} and lives in
+\af{./mechanisation}. Paths in the \emph{Agda file} column are relative to that
+directory; names in the \emph{Agda name} column are the corresponding
+declarations. Only modules reachable from \af{all.agda} are indexed here.
+
+\paragraph{Scope of the mechanisation.} The mechanisation covers the core
+calculus, the slice-lattice operations and laws described below, synthesis slices and their metatheory,
+\emph{term-minimal} synthesis-slice calculation (the algorithmic contribution of
+\S8), the \emph{calculation} of analysis slices (\S8.5), \emph{full type slices}
+and their calculation (\S9), the context-classification and marking metatheory,
+the slicing of marked (ill-typed) derivations supporting the debugging recipe of
+\S7.3, and the static gradual guarantees. Not mechanised: the finiteness of the
+slice lattices (Thm.~3.3, assumed where needed; see the postulates below) and
+the NP-hardness result of \S10, which is pen-and-paper.
+
+\paragraph{Status legend.} \yes{} = fully formalised; \partialm{} = formalised but relies on a (\textit{justified}) postulate; \removed{} = not mechanised.
+
+\section{Mechanisation File Structure}
+
+The source tree is organised by the main syntactic and metatheoretic components
+of the development.
+
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}p{4.6cm}p{9.6cm}@{}}
+\toprule
+\textbf{Folder} & \textbf{Contents}\\
+\midrule
+\endhead
+\fp{mechanisation/} & Agda source root, build files, and \af{all.agda}.\\
+\fp{Core/} & Core syntax, precision, and lattice structure.\\
+\fp{Core/Assms/} & Assumption contexts, their slice lattice, and biased precision.\\
+\fp{Core/Ctx/} & Expression contexts, plugging, and context precision.\\
+\fp{Core/Exp/} & Expressions, expression precision, and expression slices.\\
+\fp{Core/Typ/} & Types, type precision, the mechanised type lattice, and well-founded descent.\\
+\fp{Core/MExp.agda}, \fp{Core/MCtx.agda} & Marked expressions and marked contexts.\\
+\fp{Semantics/} & Static, dynamic, graduality, and marking metatheory.\\
+\fp{Semantics/Statics/} & Bidirectional typing, context typing, and focus classification.\\
+\fp{Semantics/Dynamics/} & Operational semantics and type-safety interface.\\
+\fp{Semantics/Marking/} & Error marking, marked contexts, embedding, and marked focus classification.\\
+\fp{Slicing/} & Synthesis, analysis, and full slicing definitions and theorems.\\
+\fp{Slicing/Synthesis/} & Synthesis slices, minimality, decompositions, and the term-minimal calculus.\\
+\fp{Slicing/Analysis/} & Analysis slices, minimality, monotonicity, and their calculation.\\
+\fp{Slicing/Full/} & Full type slices (context + focus), their calculus, and minimality.\\
+\fp{Slicing/Marked.agda}, \fp{Slicing/Debugging.agda} & Slicing of marked derivations and type-error debugging soundness.\\
+\fp{Slicing/Interaction.agda}, \fp{Slicing/MarkedInteraction.agda} & Query/slice interaction interface, well-typed and marked.\\
+\fp{scripts/} & Build helper for the postulates-and-holes report.\\
+\bottomrule
+\end{longtable}
+
+\section{Results $\to$ Mechanisation}
+
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}p{4.1cm}p{3.7cm}p{3.2cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Paper result} & \textbf{Agda file} & \textbf{Agda name} & \textbf{Status}\\
+\midrule
+\endhead
+
+\multicolumn{4}{@{}l}{\textbf{\S2 Background: the downwards static gradual guarantee}}\\
+\midrule
+Def.\ 2.1 Downwards static gradual guarantee (DSGG)
+  & \fp{Semantics/Graduality.agda} & \af{static-gradual-syn}, \af{static-gradual-ana} & \yes\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S3 Core calculus \& slice lattices}}\\
+\midrule
+Rem.\ 3.1 Assumptions vs.\ contexts
+  & \fp{Core/Assms/}, \fp{Core/Ctx/} & -- & terminology only; the two are separate modules\\
+Lem.\ 3.2 Slices are mutually consistent
+  & \fp{Core/Typ/Precision.agda} & \af{$\sqsubseteq$-consistent} & \yes\\
+Thm.\ 3.3 Slice lattices are finite
+  & -- & -- & \removed; no finiteness theorem (assumed by classes B, C, E below)\\
+Thm.\ 3.4 Slice lattices are bounded distributive (bi-Heyting)
+  & \fp{Core/*/Lattice.agda} & \af{typ-slice\allowbreak BiHeyting}; \af{exp-slice\allowbreak Lattice}; \af{ctx-slice\allowbreak Lattice}; \af{assms-slice\allowbreak Lattice} & \partialm; non-type lattices use postulated \af{$\lnot$s}/complement\\
+Thm.\ 3.5 Downwards static gradual guarantee, synthesis
+  & \fp{Semantics/Graduality.agda} & \af{static-gradual-syn} & \yes\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S4 Synthesis slices}}\\
+\midrule
+Def.\ 4.1 Synthesis slice
+  & \fp{Slicing/Synthesis/Synthesis.agda} & \af{SynSlice\_$\blacktriangleleft$\_} & \yes\\
+Counterex.\ 4.2 Non-existence of all exact synthesis slices
+  & \fp{Slicing/Counterexamples.agda} & \af{$\lnot$exact-exists} & \yes\\
+Def.\ 4.3 Minimality
+  & \fp{Slicing/Synthesis/Synthesis.agda} & \af{IsMinimal} & \yes\\
+Def.\ 4.4 Minimal synthesis slices
+  & \fp{Slicing/Synthesis/Synthesis.agda} & \af{MinSynSlice\_$\blacktriangleleft$\_} & \yes\\
+Thm.\ 4.5 Existence of minimal slices
+  & \fp{Slicing/Synthesis/Synthesis.agda} & \af{minExists} & \partialm; assumes \af{$\sqsubset$-wf-syn}, \af{minimal?}\\
+Thm.\ 4.6 Monotonicity of minimal slices
+  & \fp{Slicing/Synthesis/Synthesis.agda} & \af{mono} & \partialm; via \af{minExists}\\
+Thm.\ 4.6.1 Product decomposition
+  & \fp{Slicing/Synthesis/Decompositions.agda} & \af{min-prod-\allowbreak decomposability}, \af{\_\&syn\_} & \yes\\
+Thm.\ 4.6.2 Binding decomposition
+  & \fp{Slicing/Synthesis/Decompositions.agda} & \af{min-def-\allowbreak decomposability}, \af{defsyn} & \yes\\
+Thm.\ 4.7 Join closure of synthesis slices
+  & \fp{Slicing/Synthesis/Synthesis.agda} & \af{\_$\sqcup$syn\_} & \yes\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S5 Context typing}}\\
+\midrule
+Lem.\ 5.1 Plug preserves precision
+  & \fp{Core/Ctx/Precision.agda} & \af{plug-preserves-$\sqsubseteq$} & \yes\\
+Thm.\ 5.2 Plug decomposition -- totality
+  & \fp{Semantics/Statics/CtxTyping.agda} & \af{plug-decompose} & \yes\\
+Thm.\ 5.3 Plug composition -- soundness
+  & \fp{Semantics/Statics/CtxTyping.agda} & \af{plug-compose} & \yes\\
+Thm.\ 5.4 DSGG -- context, synthesis position
+  & \fp{Semantics/Graduality.agda} & \af{static-gradual-\allowbreak syn-cls} & \yes\\
+Thm.\ 5.5 DSGG -- context, analysis position
+  & \fp{Semantics/Graduality.agda} & \af{static-gradual-\allowbreak ana-cls} & \yes\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S6 Analysis slices}}\\
+\midrule
+Def.\ 6.1 Analysis slice
+  & \fp{Slicing/Analysis/Analysis.agda} & \af{AnaSlice}, \af{MinAnaSlice} & \yes\\
+Thm.\ 6.2 Existence of minimal analysis slices
+  & \fp{Slicing/Analysis/Analysis.agda} & \af{minExistsAna} & \partialm; assumes \af{$\sqsubset$-wf-ana}, \af{minimal?-ana}\\
+Thm.\ 6.3 Monotonicity of minimal analysis slices
+  & \fp{Slicing/Analysis/Analysis.agda} & \af{monoAna} & \partialm; via \af{minExistsAna}\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S7 Error marking}}\\
+\midrule
+Thm.\ 7.1 Totality of marking
+  & \fp{Semantics/Marking/Metatheory.agda} & \af{mark-total-syn}, \af{mark-total-ana} & \yes\\
+Thm.\ 7.2 Erasure of marking
+  & \fp{Semantics/Marking/Metatheory.agda} & \af{mark-wf-syn}, \af{mark-wf-ana} & \yes\\
+\S7.3 Debugging recipe (slicing a marked derivation)
+  & \fp{Slicing/Marked.agda}, \fp{Slicing/Debugging.agda} & \af{mark-syn-slice}, \af{mark-syn-minimal}, \af{inconsistency-\allowbreak error-sound} & \yes; see \S\ref{sec:extra}\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S8 Algorithms (term-minimal slicing)}}\\
+\midrule
+Def.\ 8.1 Term-minimal slice
+  & \fp{Slicing/Synthesis/FixedAssmsSynthesis.agda} & \af{FixedAssms\allowbreak SynSlice} & \yes\\
+Def.\ 8.2 Minimal term-minimal slices
+  & \fp{Slicing/Synthesis/FixedAssmsSynthesis.agda} & \af{MinFixedAssms\allowbreak SynSlice} & \yes\\
+Counterex.\ 8.3 Minimal $\not\Rightarrow$ term-minimal
+  & \fp{Slicing/Counterexamples.agda} & \af{$\lnot$min-syn-is-\allowbreak min-fixedassms} & \yes\\
+Term-minimal calculus (\S8.3), judgement $\upsilon \leadsto \varsigma \Uparrow \psi \dashv \gamma$
+  & \fp{Slicing/Synthesis/FixedAssmsCalc.agda} & \af{\_$\blacktriangleleft$\_$\leadsto$\_$\Uparrow$\_$\dashv$\_}, \af{extract} & \yes\\
+Thm.\ 8.4 Soundness of term-minimal slice calculation
+  & \fp{Slicing/Synthesis/FixedAssmsCalc.agda} & \af{soundness} & \yes; every derivation of the shipped calculus, in which case expressions are sliced only by \af{mincase-cov}\\
+Calculation \& promotion to a minimal synthesis slice (\S8.2, \S8.3)
+  & \fp{Slicing/Synthesis/FixedAssmsSlicing.agda} & \af{slice}, \af{min-slice}, \af{Sliceable} & \yes\\
+Case expressions, queries not overflowing a branch (\S8.4)
+  & \fp{Slicing/Synthesis/FixedAssmsCalc.agda} & \af{mincase-cov} & \yes\\
+Case expressions, overflowing queries \& minimal disjoint covers (\S8.4)
+  & \textit{not shipped} & \textit{---} & \removed; approximation not considered\\
+Def.\ 8.5 Inner analysis slice
+  & \fp{Slicing/Analysis/Analysis.agda} & \af{AnaPosSlice}, \af{MinAnaPosSlice} & \yes\\
+Calculating analysis slices (\S8.5)
+  & \fp{Slicing/Analysis/AnaSliceCalc.agda}, \fp{Slicing/Analysis/AnaSlicing.agda} & \af{\_$\blacktriangleleft$\_$\leadsto$\_$\dashv$\_}, \af{extract}, \af{ana-slice} & \partialm; soundness and totality mechanised, minimality not mechanised\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S9 Full type slices}}\\
+\midrule
+Def.\ 9.1 Type slice
+  & \fp{Slicing/Full/Full.agda} & \af{SynTypeSlice}, \af{MinSynTypeSlice} & \yes\\
+Existence of minimal full slices
+  & \fp{Slicing/Full/Full.agda} & \af{min-syn-type}, \af{minExistsFull} & \partialm; assumes \af{$\sqsubset$-wf-full}, \af{minimal?-full}\\
+Full-slice calculus \& its soundness
+  & \fp{Slicing/Full/FullSliceCalc.agda}, \fp{Slicing/Full/FullSlicing.agda} & \af{\_,\_$\blacktriangleleft$\_$\leadsto$\_$\mid$\_$\dashv$\_}, \af{extract}, \af{extract-pos} & \partialm; soundness mechanised, minimality not mechanised\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{\S10 Minimum-size slices}}\\
+\midrule
+NP-hardness result
+  & -- & -- & \removed; \paper\\
+\midrule
+
+\multicolumn{4}{@{}l}{\textbf{Supplement: marked-context metatheory}}\\
+\midrule
+Thm.\ S4.1 Marked plug decomposition -- totality
+  & \fp{Semantics/Marking/CtxMarking.agda} & \af{mplug-decompose-syn}, \af{mplug-decompose-ana} & \yes\\
+Thm.\ S4.2 Marked plug composition -- soundness
+  & \fp{Semantics/Marking/CtxMarking.agda} & \af{mplug-compose-syn}, \af{mplug-compose-ana} & \yes\\
+Thm.\ S4.3 Totality of marking for contexts
+  & \fp{Semantics/Marking/CtxMetatheory.agda} & \af{mctx-total-syn}, \af{mctx-total-ana} & \yes\\
+Thm.\ S4.4 Erasure of marking for contexts
+  & \fp{Semantics/Marking/CtxMetatheory.agda} & \af{mctx-erase} & \yes\\
+\bottomrule
+\end{longtable}
+
+\section{Additional Mechanised Material}
+\label{sec:extra}
+
+The development formalises more than the paper numbers. The following constructs
+carry no numbered statement in the paper but are part of the checked tree, and
+are listed so that a reader can locate them.
+
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}p{4.1cm}p{4.3cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
+\toprule
+\textbf{Topic} & \textbf{Agda file} & \textbf{Agda names}\\
+\midrule
+\endhead
+Further minimal-slice decompositions (cases, projections, applications, type abstraction)
+  & \fp{Slicing/Synthesis/Decompositions.agda} & \af{min-case-decomposability}, \af{min-$\pi_1$/$\pi_2$-decomposability}, \af{min-$\circ$-decomposability}, \af{min-$\Lambda$-decomposability}, \af{min-$\langle\rangle$-decomposability}\\
+Term-minimal decompositions
+  & \fp{Slicing/Synthesis/FixedAssmsDecompositions.agda} & \af{tmin-prod-decomposability}, \af{tmin-def-decomposability}, \af{\_\&tm\_}, \af{deftm}\\
+Joint minimisation of term slice and assumptions (\S8.2)
+  & \fp{Slicing/Synthesis/FixedAssmsSynthesis.agda} & \af{MinJointFixedAssmsSynSlice}, \af{joint-$\sigma$}, \af{joint-$\gamma$}\\
+Minimal type substitution for type application (\S8.3.4): the minimal
+$\hat\sigma$ matching the query against $\forall \alpha.\,\tau$
+  & \fp{Slicing/MinSub.agda} & \af{tyarg}, \af{tyarg-min}, \af{tyapp-decomp}, \af{match-tyapp}, \af{match-$\alpha$-$\forall$-mono}\\
+Focus classification (well-typed)
+  & \fp{Semantics/Statics/FocusClassification.agda} & \af{SynClassification}, \af{AnaClassification}, \af{classify-focus}\\
+Focus classification (marked), including inconsistent focus
+  & \fp{Semantics/Marking/FocusClassification.agda} & \af{classify-marked-focus}, \af{mark-classifications}, \af{InconsistentFocusClassifications}\\
+Marked expressions and contexts; embedding of unmarked terms
+  & \fp{Core/MExp.agda}, \fp{Core/MCtx.agda}, \fp{Semantics/Marking/Embedding.agda} & \af{MCtx}, \af{embed}, \af{embedCtx}, \af{erase-embed}, \af{erase-embedCtx}\\
+Slicing of marked derivations, with minimality
+  & \fp{Slicing/Marked.agda} & \af{MarkedSynSlice}, \af{MarkedAnaSlice}, \af{MarkedSynTypeSlice}, \af{MarkedFullSynSlice}, \af{mark-syn-slice}, \af{mark-min-syn-slice}, \af{mark-syn-minimal}\\
+Type-error debugging soundness (what a slice of a mark retains)
+  & \fp{Slicing/Debugging.agda} & \af{inconsistency-error-sound}, \af{inconsistency-at-focus-sound}, \af{inconsistency-retained}, \af{retain-non-arrow}/\af{-product}/\af{-sum}/\af{-forall}, \af{arrow-syn-sound}, \af{product-syn-sound}, \af{sum-syn-sound}, \af{forall-syn-sound}\\
+Query/slice interaction interface (the UI contract)
+  & \fp{Slicing/Interaction.agda}, \fp{Slicing/MarkedInteraction.agda} & \af{Queries}, \af{MinimalSlices}, \af{slice-focus}, \af{MarkedMinimalSlices}, \af{slice-marked-focus}\\
+Additional counterexamples (annotation contexts do not decompose or compose)
+  & \fp{Slicing/Counterexamples.agda} & \af{$\lnot\lambda$:-decomposes-at-full-ctx}, \af{$\lnot\lambda$:-composes-from-min-body}\\
+\bottomrule
+\end{longtable}
+
+\section{Postulates and Holes}
+
+\paragraph{Holes.} No module shipped here contains
+\textbf{a live hole} (no open goals / interaction points). After
+type-checking, see \af{postulates\_and\_holes.txt}.
+
+\paragraph{Postulates.} Sixteen postulates remain, in four classes. Classes
+A--C follow from finiteness of the slice lattices (Thm.~3.3, itself not
+mechanised) and class D is standard metatheory orthogonal to slicing, so no
+postulate here is an open question about slicing itself. The entries marked
+\partialm{} above are exactly those whose mechanised declarations rely on one of
+these.
+
+\paragraph{Class A: lattice complements and laws.}
+The six lattice postulates (\af{exp/ctx/assms-$\lnot$s} and
+\af{\dots-$\sqcup$s-complement}) provide a complement-like operation for
+expression, context, and assumption slices, plus the law
+$s \sqcup \lnot s \approx \top$. The corresponding
+type-level bi-Heyting structure \textbf{is mechanised for Types} in
+\fp{Core/Typ/Lattice.agda} as \af{typ-sliceBiHeyting}; the
+expression/context/assumption versions are not proved, but they would be
+completely analogous to the proof for types.
+
+Note that the lattices are all finite and distributive, meaning they are automatically bi-Heyting.\footnote{Every finite distributive lattice is both a Heyting and a co-Heyting algebra; see nLab, \emph{distributive lattice}, \url{https://ncatlab.org/nlab/show/distributive+lattice}.}
+
+\paragraph{Class B: well-foundedness of strict precision.}
+\af{$\sqsubset$-wf-syn}, \af{$\sqsubset$-wf-fixedassms}, \af{$\sqsubset$-wf-ana}
+and \af{$\sqsubset$-wf-full}: every slice lattice is finite, so strict precision
+has no infinite descending chains and is well-founded.
+
+\paragraph{Class C: decidability of minimality.}
+\af{minimal?}, \af{minimal?-fixedassms}, \af{minimal?-ana} and
+\af{minimal?-full}: the slices below a derivation form a finite set, so
+minimality is decidable by finite search.
+
+\paragraph{Class D: underlying calculus metatheory.}
+\af{preservation}, \af{progress} \emph{should} be proved to check that the type system actually corresponds to a reasonable execution semantics. But, as they do not concern type slicing which entirely runs on the statics,
+we omit them. The language itself is very similar to the polymorphic Hazel core calculus\footnote{\url{https://github.com/hazelgrove/hazelnut-polymorphism-agda}}.
+
+\paragraph{What is \emph{not} assumed.} Two things the development might have
+been expected to assume, and does not. Existence of a minimal disjoint branch
+cover (\S8.4): the rule that would need one is not part of this development, so
+the case rule shipped here, \af{mincase-cov}, is the one that applies when the
+query does not overflow a branch, and its minimality is proved outright. Global
+minimality of the jointly minimal assumption slice: an earlier version
+postulated that the assumption slice of a minimal joint slice is below
+\emph{every} context admitting the query. That is leastness rather than
+minimality, it does not follow from finiteness, and it fails exactly where
+aliasing makes slices inexact (Counterex.~4.2) --- two incomparable contexts can
+each cover the query. The postulate is gone, and with it the minimality halves
+of the analysis-slice and full-slice calculation proofs, which rested on it.
+
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}clp{3.6cm}p{5.3cm}@{}}
+\toprule
+\textbf{Class} & \textbf{Postulate} & \textbf{Location} & \textbf{Justification}\\
+\midrule
+\endhead
+A & \af{exp-$\lnot$s} & \fp{Core/Exp/Lattice.agda} & complement-like operation for expression slices.\\
+A & \af{exp-$\sqcup$s-complement} & \fp{Core/Exp/Lattice.agda} & join-complement law for expression slices.\\
+A & \af{ctx-$\lnot$s} & \fp{Core/Ctx/Lattice.agda} & complement-like operation for context slices.\\
+A & \af{ctx-$\sqcup$s-complement} & \fp{Core/Ctx/Lattice.agda} & join-complement law for context slices.\\
+A & \af{assms-$\lnot$s} & \fp{Core/Assms/Lattice.agda} & complement-like operation for assumption slices.\\
+A & \af{assms-$\sqcup$s-complement} & \fp{Core/Assms/Lattice.agda} & join-complement law for assumption slices.\\
+B & \af{$\sqsubset$-wf-syn} & \fp{Slicing/Synthesis/Synthesis.agda} & finite-search termination obligation.\\
+B & \af{$\sqsubset$-wf-fixedassms} & \fp{Slicing/Synthesis/FixedAssmsSynthesis.agda} & as above, for term-minimal slices.\\
+B & \af{$\sqsubset$-wf-ana} & \fp{Slicing/Analysis/Analysis.agda} & as above, for analysis slices.\\
+C & \af{minimal?} & \fp{Slicing/Synthesis/Synthesis.agda} & finite-search minimality decision.\\
+C & \af{minimal?-fixedassms} & \fp{Slicing/Synthesis/FixedAssmsSynthesis.agda} & as above, for term-minimal slices.\\
+C & \af{minimal?-ana} & \fp{Slicing/Analysis/Analysis.agda} & as above, for analysis slices.\\
+D & \af{preservation} & \fp{Semantics/Metatheory.agda} & standard type safety; not slicing; cf.\ hazelnut-polymorphism-agda.\\
+D & \af{progress} & \fp{Semantics/Metatheory.agda} & as above.\\
+B & \af{$\sqsubset$-wf-full} & \fp{Slicing/Full/Full.agda} & as above, for full type slices.\\
+C & \af{minimal?-full} & \fp{Slicing/Full/Full.agda} & as above, for full type slices.\\
+\bottomrule
+\end{longtable}
+
+\end{document}
