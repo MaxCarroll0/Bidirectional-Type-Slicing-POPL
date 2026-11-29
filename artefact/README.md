@@ -4,6 +4,10 @@ The artefact for the paper *Bidirectional Type Slicing* (PACMPL 11, POPL,
 Article 48, <https://doi.org/10.1145/3871750>). This directory holds it in full,
 so the archived snapshot of the repository is the artefact.
 
+The artefact is a snapshot taken at the time of publication. Hazel and its type
+slicing implementation continue to develop, so the Hazel build here is not the
+current version; later versions of this archive may follow.
+
 | File | Contents |
 | --- | --- |
 | `POPL2027-mechanisation.tar.gz` | The Agda mechanisation, its Nix flake and scripts, the type-check results we obtained, and a copy of the cross-reference PDF. |
