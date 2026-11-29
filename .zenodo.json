@@ -1,7 +1,7 @@
 {
   "title": "Bidirectional Type Slicing: Mechanisation and Hazel Implementation (POPL 2027 Artefact)",
   "upload_type": "software",
-  "description": "Artefact for the POPL 2027 paper Bidirectional Type Slicing (PACMPL 11, POPL, Article 48). Contains the Agda mechanisation (a Nix flake that type-checks under Agda 2.8.0 and stdlib 2.3), its cross-reference index to the paper, a self-hosting Hazel web build with type slicing, and the LaTeX source of the paper. This is a snapshot taken at the time of publication: Hazel continues to develop, and the latest version of type slicing in Hazel is linked from https://maxcarroll0.github.io/blog/BidirectionalTypeSlicing/. The code is MIT licensed; the paper text and figures are CC BY 4.0.",
+  "description": "Artefact for the POPL 2027 paper Bidirectional Type Slicing (PACMPL 11, POPL, Article 48). Contains the Agda mechanisation (a Nix flake that type-checks under Agda 2.8.0 and stdlib 2.3), its cross-reference index to the paper, a self-hosting Hazel web build with type slicing, and the LaTeX source of the paper. This is a snapshot at the date of publishing: Hazel continues to develop, and the latest version of type slicing in Hazel is linked from https://maxcarroll0.github.io/blog/BidirectionalTypeSlicing/. The code is MIT licensed; the paper text and figures are CC BY 4.0.",
   "creators": [
     {"name": "Carroll, Max", "affiliation": "University of Cambridge", "orcid": "0009-0007-9636-8502"},
     {"name": "Madhavapeddy, Anil", "affiliation": "University of Cambridge", "orcid": "0000-0001-8954-2428"},
