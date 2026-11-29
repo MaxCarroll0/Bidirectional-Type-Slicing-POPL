@@ -71,19 +71,12 @@
 
 \usepackage{soul}             % \hl
 \usepackage[most]{tcolorbox}
-\usepackage[normalem]{ulem}
 
 \usepackage{tabularx}
 \usepackage{arydshln}         % dashed col separators
-\usepackage{float}
 \usepackage{subcaption}
 
-\usepackage{etoolbox}
-\usepackage{needspace}
 \usepackage{wrapfig}
-% NOTE: acmart errors on redefining sectioning commands ("An attempt to redefine
-% \subsection detected"), so the \pretocmd{\subsection}{\needspace{...}} hack from
-% the dissertation is removed for the POPL version.
 
 % capitalise: \cref prints capitalised names everywhere ("Theorem 4.5",
 % "Fig. 2", "Table 1"), matching caption labels; \Cref unchanged.
@@ -241,10 +234,6 @@
   }%
 }
 
-\DeclareRobustCommand{\squiggle}[1]{%
-  {\color{red}\uwave{\mbox{\normalcolor #1}}}%
-}
-
 \newcommand{\slist}[1]{%
   \tikz[baseline=(N.base)]{%
     \node[draw=OliveGreen!25, dashed, line width=0.4pt, rounded corners=1.5pt,
@@ -397,9 +386,6 @@
 \usepackage{tikz-cd}
 \usetikzlibrary{positioning,calc,fit,backgrounds,decorations.pathmorphing,shapes.geometric,arrows.meta}
 \tikzcdset{arrows={->}, diagrams={column sep=large, row sep=large}}
-
-
-
 
 % ---------------------------------------------------------------------------
 % Mechanisation markers and marginpars: REMOVED for the POPL version (a separate
