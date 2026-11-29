@@ -102,9 +102,9 @@ Lem.\ 3.2 Slices are mutually consistent
 Thm.\ 3.3 Slice lattices are finite
   & -- & -- & \removed; no finiteness theorem (assumed by classes B, C, E below)\\
 Thm.\ 3.4 Slice lattices are bounded distributive (bi-Heyting)
-  & \fp{Core/*/Lattice.agda} & \af{typ-slice\allowbreak BiHeyting}; \af{exp-slice\allowbreak Lattice}; \af{ctx-slice\allowbreak Lattice}; \af{assms-slice\allowbreak Lattice} & \partialm; non-type lattices use postulated \af{$\lnot$s}/complement\\
-Thm.\ 3.5 Downwards static gradual guarantee, synthesis
-  & \fp{Semantics/Graduality.agda} & \af{static-gradual-syn} & \yes\\
+  & \fp{Core/*/Lattice.agda} & \af{typ-slice\allowbreak BiHeyting}; \af{exp-slice\allowbreak Lattice}; \af{ctx-slice\allowbreak Lattice}; \af{assms-slice\allowbreak Lattice} & \partialm; non-type lattices use postulated \af{$\lnot_{s}$}/complement\\
+Thm.\ 3.5 Downwards static gradual guarantee, synthesis \& analysis
+  & \fp{Semantics/Graduality.agda} & \af{static-gradual-syn}, \af{static-gradual-ana} & \yes\\
 \midrule
 
 \multicolumn{4}{@{}l}{\textbf{\S4 Synthesis slices}}\\
@@ -230,7 +230,7 @@ are listed so that a reader can locate them.
 \midrule
 \endhead
 Further minimal-slice decompositions (cases, projections, applications, type abstraction)
-  & \fp{Slicing/Synthesis/Decompositions.agda} & \af{min-case-decomposability}, \af{min-$\pi_1$/$\pi_2$-decomposability}, \af{min-$\circ$-decomposability}, \af{min-$\Lambda$-decomposability}, \af{min-$\langle\rangle$-decomposability}\\
+  & \fp{Slicing/Synthesis/Decompositions.agda} & \af{min-case-decomposability}, \af{min-$\pi_1$/$\pi_2$-decomposability}, \af{min-$\circ$-decomposability}, \af{min-$\Lambda$-decomposability}, \af{min-\textless\textgreater-decomposability}\\
 Term-minimal decompositions
   & \fp{Slicing/Synthesis/FixedAssmsDecompositions.agda} & \af{tmin-prod-decomposability}, \af{tmin-def-decomposability}, \af{\_\&tm\_}, \af{deftm}\\
 Joint minimisation of term slice and assumptions (\S8.2)
@@ -247,7 +247,7 @@ Marked expressions and contexts; embedding of unmarked terms
 Slicing of marked derivations, with minimality
   & \fp{Slicing/Marked.agda} & \af{MarkedSynSlice}, \af{MarkedAnaSlice}, \af{MarkedSynTypeSlice}, \af{MarkedFullSynSlice}, \af{mark-syn-slice}, \af{mark-min-syn-slice}, \af{mark-syn-minimal}\\
 Type-error debugging soundness (what a slice of a mark retains)
-  & \fp{Slicing/Debugging.agda} & \af{inconsistency-error-sound}, \af{inconsistency-at-focus-sound}, \af{inconsistency-retained}, \af{retain-non-arrow}/\af{-product}/\af{-sum}/\af{-forall}, \af{arrow-syn-sound}, \af{product-syn-sound}, \af{sum-syn-sound}, \af{forall-syn-sound}\\
+  & \fp{Slicing/Debugging.agda} & \af{inconsistency-error-sound}, \af{inconsistency-at-focus-sound}, \af{inconsistency-retained}, \af{retain-non-arrow}, \af{retain-non-product}, \af{retain-non-sum}, \af{retain-non-forall}, \af{arrow-syn-sound}, \af{product-syn-sound}, \af{sum-syn-sound}, \af{forall-syn-sound}\\
 Query/slice interaction interface (the UI contract)
   & \fp{Slicing/Interaction.agda}, \fp{Slicing/MarkedInteraction.agda} & \af{Queries}, \af{MinimalSlices}, \af{slice-focus}, \af{MarkedMinimalSlices}, \af{slice-marked-focus}\\
 Additional counterexamples (annotation contexts do not decompose or compose)
@@ -269,8 +269,8 @@ postulate here is an open question about slicing itself. The entries marked
 these.
 
 \paragraph{Class A: lattice complements and laws.}
-The six lattice postulates (\af{exp/ctx/assms-$\lnot$s} and
-\af{\dots-$\sqcup$s-complement}) provide a complement-like operation for
+The six lattice postulates (\af{exp/ctx/assms-$\lnot_{s}$} and
+\af{\dots-$\sqcup_{s}$-complement}) provide a complement-like operation for
 expression, context, and assumption slices, plus the law
 $s \sqcup \lnot s \approx \top$. The corresponding
 type-level bi-Heyting structure \textbf{is mechanised for Types} in
@@ -313,12 +313,12 @@ of the analysis-slice and full-slice calculation proofs, which rested on it.
 \textbf{Class} & \textbf{Postulate} & \textbf{Location} & \textbf{Justification}\\
 \midrule
 \endhead
-A & \af{exp-$\lnot$s} & \fp{Core/Exp/Lattice.agda} & complement-like operation for expression slices.\\
-A & \af{exp-$\sqcup$s-complement} & \fp{Core/Exp/Lattice.agda} & join-complement law for expression slices.\\
-A & \af{ctx-$\lnot$s} & \fp{Core/Ctx/Lattice.agda} & complement-like operation for context slices.\\
-A & \af{ctx-$\sqcup$s-complement} & \fp{Core/Ctx/Lattice.agda} & join-complement law for context slices.\\
-A & \af{assms-$\lnot$s} & \fp{Core/Assms/Lattice.agda} & complement-like operation for assumption slices.\\
-A & \af{assms-$\sqcup$s-complement} & \fp{Core/Assms/Lattice.agda} & join-complement law for assumption slices.\\
+A & \af{exp-$\lnot_{s}$} & \fp{Core/Exp/Lattice.agda} & complement-like operation for expression slices.\\
+A & \af{exp-$\sqcup_{s}$-complement} & \fp{Core/Exp/Lattice.agda} & join-complement law for expression slices.\\
+A & \af{ctx-$\lnot_{s}$} & \fp{Core/Ctx/Lattice.agda} & complement-like operation for context slices.\\
+A & \af{ctx-$\sqcup_{s}$-complement} & \fp{Core/Ctx/Lattice.agda} & join-complement law for context slices.\\
+A & \af{assms-$\lnot_{s}$} & \fp{Core/Assms/Lattice.agda} & complement-like operation for assumption slices.\\
+A & \af{assms-$\sqcup_{s}$-complement} & \fp{Core/Assms/Lattice.agda} & join-complement law for assumption slices.\\
 B & \af{$\sqsubset$-wf-syn} & \fp{Slicing/Synthesis/Synthesis.agda} & finite-search termination obligation.\\
 B & \af{$\sqsubset$-wf-fixedassms} & \fp{Slicing/Synthesis/FixedAssmsSynthesis.agda} & as above, for term-minimal slices.\\
 B & \af{$\sqsubset$-wf-ana} & \fp{Slicing/Analysis/Analysis.agda} & as above, for analysis slices.\\

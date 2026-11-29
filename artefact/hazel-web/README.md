@@ -6,7 +6,9 @@ OCaml, opam or dune toolchain is required: the OCaml sources are already
 compiled to JavaScript.
 
 Hazel is developed rapidly, so this build is a snapshot and is not up to date
-with the main branch at <https://hazel.org>.
+with the main branch at <https://hazel.org>. It was built from commit
+`191bce43df4d5ef7c87ca7fb8f36e52976b2d06e` of <https://github.com/hazelgrove/hazel>
+(branch `slicing-calculus`); `PROVENANCE` records the details.
 
 ## Running it
 

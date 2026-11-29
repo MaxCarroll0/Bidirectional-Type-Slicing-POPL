@@ -1,0 +1,8 @@
+Prebuilt Hazel web IDE with type slicing (POPL 2027).
+
+upstream: https://github.com/hazelgrove/hazel
+branch:   slicing-calculus
+commit:   191bce43df4d5ef7c87ca7fb8f36e52976b2d06e
+source:   https://github.com/hazelgrove/hazel/tree/191bce43df4d5ef7c87ca7fb8f36e52976b2d06e
+profile:  release (nix build .#release)
+built:    2026-10-27T10:49:32Z
