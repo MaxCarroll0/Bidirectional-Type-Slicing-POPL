@@ -122,9 +122,7 @@
           buildPhase = ''
             export TEXMFVAR=$(mktemp -d)
             export SOURCE_DATE_EPOCH=1700000000
-            if [ "${name}" != supplement ]; then
-              cp vendor/acmart-2.21/acmart.cls vendor/acmart-2.21/ACM-Reference-Format.bst .
-            fi
+            cp vendor/acmart-2.21/acmart.cls vendor/acmart-2.21/ACM-Reference-Format.bst .
             latexmk -interaction=nonstopmode -halt-on-error -pdf -lualatex \
               -pretex="\pdfvariable suppressoptionalinfo 512\relax" -usepretex ${name}.tex
           '';
