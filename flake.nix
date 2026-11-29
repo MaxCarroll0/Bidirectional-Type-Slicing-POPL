@@ -131,6 +131,7 @@
           installPhase = ''
             mkdir -p $out
             cp ${name}.pdf $out/ || (echo "build failed: ${name}.pdf missing" && cat ${name}.log | tail -60 && exit 1)
+            if [ -f ${name}.bbl ]; then cp ${name}.bbl $out/; fi
           '';
         };
     in
