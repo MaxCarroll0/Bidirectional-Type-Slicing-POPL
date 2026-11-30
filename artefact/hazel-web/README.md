@@ -9,3 +9,5 @@ bash serve.sh 9000     # another port
 ```
 
 Then open <http://localhost:8000/> in a browser.
+
+Note: Folding types/terms can be done by right click menu or Alt-F.
