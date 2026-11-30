@@ -59,7 +59,7 @@ of the development.
 \endhead
 \fp{mechanisation/} & Agda source root, build files, and \af{all.agda}.\\
 \fp{Core/} & Core syntax, precision, and lattice structure.\\
-\fp{Core/Assms/} & Assumption contexts, their slice lattice, and biased precision.\\
+\fp{Core/Assms/} & Assumption contexts, pointwise precision, and their slice lattice.\\
 \fp{Core/Ctx/} & Expression contexts, plugging, and context precision.\\
 \fp{Core/Exp/} & Expressions, expression precision, and expression slices.\\
 \fp{Core/Typ/} & Types, type precision, the mechanised type lattice, and well-founded descent.\\
@@ -293,19 +293,6 @@ minimality is decidable by finite search.
 \paragraph{Class D: underlying calculus metatheory.}
 \af{preservation}, \af{progress} \emph{should} be proved to check that the type system actually corresponds to a reasonable execution semantics. But, as they do not concern type slicing which entirely runs on the statics,
 we omit them. The language itself is very similar to the polymorphic Hazel core calculus\footnote{\url{https://github.com/hazelgrove/hazelnut-polymorphism-agda}}.
-
-\paragraph{What is \emph{not} assumed.} Two things the development might have
-been expected to assume, and does not. Existence of a minimal disjoint branch
-cover (\S8.4): the rule that would need one is not part of this development, so
-the case rule shipped here, \af{mincase-cov}, is the one that applies when the
-query does not overflow a branch, and its minimality is proved outright. Global
-minimality of the jointly minimal assumption slice: an earlier version
-postulated that the assumption slice of a minimal joint slice is below
-\emph{every} context admitting the query. That is leastness rather than
-minimality, it does not follow from finiteness, and it fails exactly where
-aliasing makes slices inexact (Counterex.~4.2) --- two incomparable contexts can
-each cover the query. The postulate is gone, and with it the minimality halves
-of the analysis-slice and full-slice calculation proofs, which rested on it.
 
 \renewcommand{\arraystretch}{1.25}
 \begin{longtable}{@{}clp{3.6cm}p{5.3cm}@{}}
