@@ -6,7 +6,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
 mech_repo="${MECHANISATION_REPO:-$repo/../hazel-type-slicing-formalism}"
-mech_ref="${MECHANISATION_REF:-marked-ctx-totality-erasure}"
+mech_ref="${MECHANISATION_REF:-popl2027-artefact}"
 hazel_www="${HAZEL_WWW:-$repo/../popl-supplement/hazel-web/www}"
 dist="${DIST:-$repo/dist}"
 part="${1:-all}"
