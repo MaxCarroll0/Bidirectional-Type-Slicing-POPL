@@ -23,7 +23,7 @@ from <https://maxcarroll0.github.io/blog/BidirectionalTypeSlicing/>.
 ## Rebuilding the artefact
 
 ```
-scripts/build-artifacts.sh        # assembles both tarballs and the crossref into dist/
+scripts/build-artifacts.sh [all|mechanisation|hazel]   # assembles the tarballs and the crossref into dist/
 scripts/make-submission-diff.sh   # rebuilds export/main-diff-vs-submission.pdf
 ```
 
