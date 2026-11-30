@@ -20,7 +20,7 @@ to} the marked expression $\chk e$, synthesising (resp.\ being analysed
 against) type $\tau$''. The marked output $\chk e$ has the same
 structure as $e$ but wraps each point of local type failure in a \emph{mark}. The marks, representing highlighting an entire erroneous term $e$, are tabulated in \cref{tab:mark-forms} alongside the corresponding typing rule failures. 
 
-The core calculus studied gives rise to four classes of errors: \textit{type inconsistencies} when subsumption cannot be applied, \textit{shape errors} when rules expect a sub-term to join (match) a specific type shape, \textit{mode limitations} where syntax which cannot synthesise its type is expected to provide type information; and variable \textit{scoping errors}, which do not pertain to types and so cannot be debugged by type slicing.
+The core calculus studied gives rise to four classes of errors: \textit{type inconsistencies} when subsumption cannot be applied, \textit{shape errors} when rules expect a sub-term to join (match) a specific type shape, \textit{mode limitations} where syntax which cannot synthesise its type is expected to provide type information, and variable \textit{scoping errors}, which do not pertain to types and so cannot be debugged by type slicing.
 
 \begin{table}[b]
 \centering
@@ -32,6 +32,7 @@ The core calculus studied gives rise to four classes of errors: \textit{type inc
 \textbf{Mark} & \textbf{Class} & \textbf{Failed Rule(s)} & \textbf{Error} \\
 \midrule
 $\markincon[e]{\tau'}{\tau}$ & type inconsistency & Subsumption & $e$ synthesises $\tau'$ inconsistent with analysis type $\tau$ \\
+$\markincon[e]{\tau_1'}{\tau_2'}$ & type inconsistency & Case Synthesis & $e$ is a case with inconsistent branch types $\tau_1'$, $\tau_2'$ \\
 $\markarrow[e]$       & shape & Function Application & $e$ is in a function position, but is not a function \\
 $\marksum[e]$         & shape & Case Expression & $e$ is a case scrutinee, but is not a sum type \\
 $\markprod[e]$        & shape & Product Projection & $e$ is projected as a product, but is not a product \\
@@ -66,14 +67,14 @@ likewise for analysis.
 \label{sec:marking-classification}
 
 
-We extend context typing (\S\ref{sec:context-typing}) to \textit{marked} context typing $\mctxclass[\Delta;\,\Gamma]{\C}{\chk{\C}}{p}{\Delta';\,\Gamma'}{m}$, in a similar style, threading a marked context $\chk{\C}$ alongside $\C$ (with context marks defined analogously to expressions), adding one error rule per mark form of \cref{tab:mark-forms}. We have proven two pairs of theorems for marked contexts: marked plug decomposition and composition, mirroring their unmarked counterparts (\cref{thm:plug-decomposition,thm:plug-composition}), and totality and erasure of marking for contexts, mirroring \cref{thm:mark-total,thm:mark-erase}.
+We extend context typing (\S\ref{sec:context-typing}) to \textit{marked} context typing $\mctxclass[\Delta;\,\Gamma]{\C}{\chk{\C}}{d}{\Delta';\,\Gamma'}{m}$, in a similar style, threading a marked context $\chk{\C}$ alongside $\C$ (with context marks defined analogously to expressions), adding one error rule per mark form of \cref{tab:mark-forms}. We have proven two pairs of theorems for marked contexts: marked plug decomposition and composition, mirroring their unmarked counterparts (\cref{thm:plug-decomposition,thm:plug-composition}), and totality and erasure of marking for contexts, mirroring \cref{thm:mark-total,thm:mark-erase}.
 
 \subsection{The Debugging Recipe by Example}
 \label{sec:marking-recipes}
 
 We may now relate the tools developed over the last four sections to explain type errors:
 \begin{enumerate}
-\item[(1)] Place the focus (cursor) at some marked term. This splits the marked program into a marked context $\chk{\mathcal{C}}$ and marked focus $\chk e$, with $\chk{\mathcal{C}}[\chk e]$ recovering the program; a marked context typing at the focus is then derivable by totality of marked context typing.
+\item[(1)] Place the focus (cursor) at some marked term. This splits the marked program into a marked context $\chk{\mathcal{C}}$ and marked focus $\chk e$, with $\chk{\mathcal{C}}[\chk e]$ recovering the program; a marked context typing at the focus is then derivable by the totality and decomposition theorems of marked context typing.
 \item[(2a)] Synthesis slice the internal type information, the term at the \emph{focus}, $\chk e$, if the focus mode $m$ is in synthesis ($\synmode\;\tau$).
 \item[(2b)] Analysis slice the external type information, the \emph{context typing} itself, if the focus mode $m$ is in analysis ($\anamode\;\tau$).
 \item[(3)] Pick queries to explore the error. For type-inconsistency marks \textit{both} the synthesis and analysis slices exist (two context typings exist from step (1)). From these, \textit{only} the inconsistent parts need be queried to explain the error. For shape errors, simply query just the outermost shape of the synthesised type; mode-limitation errors are analogous on the analysis side.

@@ -1,4 +1,3 @@
-\newpage
 \section{Optimising Type Slice Calculation}
 \label{sec:algorithms}
 
@@ -83,7 +82,7 @@ and ask for slices of $D : \synthesis{e}{\tau}$ at the full query $\upsilon = \m
 \item[{\color{BrickRed}(A)}] Both branches are retained; the assumption slice keeps $x$'s domain only and $y$'s codomain only (joining to $1 \funarr 1$).
 \item[{\color{NavyBlue}(B)}] Symmetric to {\color{BrickRed}(A)}, taking the opposite choices for the assumption slice.
 \item[{\color{OliveGreen}(C)}] \textbf{Else}-branch omitted.
-\item[{\color{Mulberry}(D)}] Symmetric to (C): \textbf{then}-branch omitted.
+\item[{\color{Mulberry}(D)}] Symmetric to {\color{OliveGreen}(C)}: \textbf{then}-branch omitted.
 \end{description}
 
 Slices {\color{BrickRed}(A)} and {\color{NavyBlue}(B)} are minimal because each variable is sliced \textit{differently} across the two uses, and none are \textit{program} slices of each other. However, notice that {\color{BrickRed}(A)} and {\color{NavyBlue}(B)} are not subslices of the product with $x$ (at query $\upsilon = (\mathbf{1} \funarr \mathbf{1}) \times (\mathbf{1} \funarr \mathbf{1})$), where only 2 minima exist:
@@ -110,7 +109,7 @@ Slices {\color{BrickRed}(A)} and {\color{NavyBlue}(B)} are minimal because each 
 \end{tikzpicture}
 \end{center}
 
-When this expression is embedded in the product $(\mathbf{if}\;\mathbf{true}\;\mathbf{then}\;x\;\mathbf{else}\;y,\; x)$, the two assumptions are joined. However, the right component's use of $x$ is strictly more precise than that of slices {\color{BrickRed}(A)}, {\color{NavyBlue}(B)}, and {\color{Mulberry}(D)}; we are \textit{aliasing} this variable's assumption. Slices {\color{BrickRed}(A)} and {\color{NavyBlue}(B)} are no longer minimal under this aliased assumption, meaning they are not subslices of the overall product. Slice {\color{Mulberry}(D)} is still valid because it does not actually use $x$.
+When this expression is embedded in the product $(\mathbf{if}\;\mathbf{true}\;\mathbf{then}\;x\;\mathbf{else}\;y,\; x)$, the two assumptions are joined. However, the right component's use of $x$ is strictly more precise than that of slices {\color{BrickRed}(A)}, {\color{NavyBlue}(B)}, and {\color{Mulberry}(D)}; we are \textit{aliasing} this variable's assumption. Slices {\color{BrickRed}(A)} and {\color{NavyBlue}(B)} are no longer minimal under this aliased assumption, meaning they are not subslices of the overall product. Slices {\color{OliveGreen}(C)} and {\color{Mulberry}(D)} extend to the minima {\color{OliveGreen}(C$'$)} and {\color{Mulberry}(D$'$)}: {\color{OliveGreen}(C)} already uses $x$ at full precision, and {\color{Mulberry}(D)} does not use $x$ at all.
 \end{exmp}
 
 \subsection{Term-Minimal Slices}
@@ -138,8 +137,8 @@ Slices {\color{BrickRed}(A)} and {\color{NavyBlue}(B)} (\S\ref{sec:product-revis
 \subsection{Calculating Term-Minimal Slices}
 \label{sec:term-minimal-calculus}
 The rest of this section develops a structural calculus that characterises minimal term slices via a judgement:
-\[ \Gamma \vdash e \mathbin{\synmode} \tau \mathbin{\blacktriangleleft} \upsilon \;{\color{BrickRed}\rightsquigarrow}\; \varsigma \mathbin{\synmode} \psi \dashv \gamma, \]
-read ``the typing $\Gamma \vdash e \synmode \tau$ at query $\upsilon$ produces term slice $\varsigma$, synthesises $\psi$, and uses assumptions $\gamma$''. The final output $\gamma$ is a minimal assumption slice to retrieve a minimal slice corresponding to the term-minimal slice.
+\[ \Delta;\,\Gamma \vdash e \mathbin{\synmode} \tau \mathbin{\blacktriangleleft} \upsilon \;{\color{BrickRed}\rightsquigarrow}\; \varsigma \mathbin{\synmode} \psi \dashv \gamma, \]
+read ``the typing $\Delta;\,\Gamma \vdash e \synmode \tau$ at query $\upsilon$ produces term slice $\varsigma$, synthesises $\psi$, and uses assumptions $\gamma$''. The final output $\gamma$ is a minimal assumption slice to retrieve a minimal slice corresponding to the term-minimal slice.
 
 \noindent The cases that deserve commentary are products, the binding constructs, function application, and type application.
 
@@ -178,9 +177,9 @@ Notice that this is the \textit{opposite} direction to typechecking, e.g.\ let b
 \subsubsection{Type Application}
 \label{sec:term-min-tapp}
 
-Type application works by matching the type function's type, $\forall \alpha.\ \tau$, against the query, $\upsilon$, to collect a list of constraints on the type variable: matching the $\tau$ against $\upsilon$ at positions where $\tau$ uses the type variable ($\alpha$). The constraints have the following form $\upsilon_1 \sqsubseteq \alpha$ when the query $\upsilon$ contains sub-term $\upsilon_1$ at a position corresponding to $\alpha$ in $\tau$. The \textit{join} of the constraints gives the minimal slice of the type argument $\hat\sigma$. 
+Type application works by matching the type function's type, $\forall \alpha.\ \tau$, against the query, $\upsilon$, to collect a list of constraints on the type variable, matching $\tau$ against $\upsilon$ at positions where $\tau$ uses the type variable ($\alpha$). The constraints have the following form $\upsilon_1 \sqsubseteq \alpha$ when the query $\upsilon$ contains sub-term $\upsilon_1$ at a position corresponding to $\alpha$ in $\tau$. The \textit{join} of the constraints gives the minimal slice of the type argument $\hat\sigma$. 
 
-The type function itself is sliced with a matched query $\widehat{\upsilon}$: of $\forall \alpha.\ \tau$, but omitting type variable occurrences which have a trivial `non-contributing' constraint ($\gap \sqsubseteq \alpha$). Other positions which do not relate to the type variable take the queried component from $\upsilon$ directly. Figure~\ref{fig:tapp-minsub} illustrates this construction with an example.
+The type function itself is sliced with a matched query $\widehat{\upsilon}$ of $\forall \alpha.\ \tau$, omitting type variable occurrences which have a trivial `non-contributing' constraint ($\gap \sqsubseteq \alpha$). Other positions which do not relate to the type variable take the queried component from $\upsilon$ directly. Figure~\ref{fig:tapp-minsub} illustrates this construction with an example.
 
 \begin{figure}[t]
 \centering
@@ -215,7 +214,7 @@ Then, a disjoint cover of query $\upsilon$ is one such that $\upsilon\heytingmin
 \begin{exmp}[Overflow] An arbitrary disjoint cover alone is not necessarily minimal; take the aliasing of \cref{lem:exact-not-exist} as one branch:
 \[ \Gamma = (x \mathbin{:} \mathbf{1} \funarr \mathbf{1},\; y \mathbin{:} \mathbf{1} \funarr \mathbf{1}), \qquad e = \mathbf{if}\;\mathbf{true}\;\mathbf{then}\;(x, x)\;\mathbf{else}\;(y, y), \]
 Querying this at $\upsilon = (\mathbf{1} \funarr \mathbf{1}) \times (\mathbf{1} \funarr \mathbf{1})$ has the disjoint cover $\upsilon_1 = (\mathbf{1} \funarr \gap) \times (\gap \funarr \mathbf{1})$ and $\upsilon_2 = (\gap \funarr \mathbf{1}) \times (\mathbf{1} \funarr \gap)$. 
-However, minimally slicing the \textbf{then} branch, $(x,x)$, at $\upsilon_1$ is not exact (\cref{lem:exact-not-exist}), synthesising the full query $\upsilon$. Thereby, slicing the \textbf{else} branch by $\upsilon_2$ is redundant, despite the disjoint cover requesting non-gap $\upsilon_2$. Combining the two slices without further checks or iteration would give a non-minimal result: $\mathbf{if}\;\mathbf{true}\;\mathbf{then}\;(x,x)\;\mathbf{else}\;(y, y)$.
+However, minimally slicing the \textbf{then} branch, $(x,x)$, at $\upsilon_1$ is not exact (\cref{lem:exact-not-exist}), synthesising the full query $\upsilon$. Thereby, slicing the \textbf{else} branch by $\upsilon_2$ is redundant, despite the disjoint cover requesting non-gap $\upsilon_2$. Combining the two slices without further checks or iteration would give a non-minimal result: $\mathbf{if}\;\gap\;\mathbf{then}\;(x,x)\;\mathbf{else}\;(y, y)$.
 \end{exmp}
 
 \paragraph{Hazel Approximation. }The Hazel implementation simply does a disjoint split and ignores the overflow issue to work in linear time complexity. This is why it is an approximation. But, it is perfectly feasible to use this approximation and then continue with the brute force algorithm, as we expect the approximation to be very close to the minimum in almost all cases. Further, as overflow only occurs due to variable aliasing, the brute force search need only consider aliased variables at the leaves.
@@ -229,23 +228,21 @@ Let $D : \synthesis{e}{\tau}$ and $\upsilon \in \lfloor\tau\rfloor$. If $\tmrule
 \subsection{Calculating Analysis Slices}
 \label{sec:ana-slice-calculus}
 
-Analysis slices are calculated directly from synthesis slices. The only rule that creates a type checking judgement is function application. Consider the analysis slice of a function argument with query type $\upsilon_1$; it is just the function application and a slice of the function under $\gap \funarr \upsilon_1$. That is, to explain why a function argument must be a given type, we ask why the corresponding function has that type as its domain.
+Analysis slices are calculated directly from synthesis slices. The only rule that creates a type checking judgement is function application. Consider the analysis slice of a function argument with query type $\upsilon_1$; it is just the function application and a slice of the function under $\upsilon_1 \funarr \gap$. That is, to explain why a function argument must be a given type, we ask why the corresponding function has that type as its domain.
 
 However, to recursively calculate the analysis slice of an application when the focus is deep inside the argument, the analysis slice of the argument itself must be calculated, but its outer derivation mode is in \textit{analysis}. The analysis slices defined earlier (\S\ref{sec:ana-slice-def}) do not apply here.
 
 We need an additional notion of \textit{inner} analysis slices. Dually to regular (outer) analysis slices, which treat the synthesis mode as an \textit{input}, the inner slices treat the analysis derivation mode as an \textit{output}, and attempt to minimise it. 
 
 Intuitively, an inner analysis slice gives the minimal assumptions, context, and additionally the minimum \textit{analysis type} to be imposed on it by the outer context, such that the queried analysis type holds at its focus. In particular, slicing the function in an application would use this minimal outer analysis mode type on the argument to slice the domain type of the function.
-\vspace{-0.5em}
-\begin{definition}
+\begin{definition}[Inner analysis slice]
 \label{def:ana-pos-slice}
 An \textit{inner analysis slice} of $\mathit{Cls} : \ctxclass{\C}{\anamode\,\tau_p}{\Delta';\,\Gamma'}{\anamode\,\tau}$ on $\upsilon \in \lfloor\tau\rfloor$, written $\anaposslice{\mathit{Cls}}{\upsilon}$, is a triple $(\kappa, \gamma, \upsilon_{\mathrm{outer}}) \in \lfloor\C, \Gamma, \tau_p\rfloor$ such that
 \[
-\ctxclass[\Delta;\,\gamma]{\kappa}{\anamode\,\upsilon_{\mathrm{outer}}}{\Delta'';\,\Gamma''}{\anamode\,\phi}
+\ctxclass[\Delta;\,\gamma]{\kappa}{\anamode\,\upsilon_{\mathrm{outer}}}{\Delta';\,\Gamma''}{\anamode\,\phi}
 \]
 for some inner-type witness $\phi \sqsupseteq \upsilon$ (with $\phi \in \lfloor\tau\rfloor$ by the DSGG, \cref{thm:graduality-ana-cls}).
 \end{definition}
-\vspace{-0.5em}
 
 \noindent A minimal inner analysis slice minimises the whole triple, $\upsilon_{\mathrm{outer}}$ included (so that an application slices the function's domain by no more than the argument requires).
 
@@ -255,14 +252,12 @@ Synthesis slices are explained using a set of \textit{minimal assumptions}. Howe
 
 A \textit{full type slice} is a fully sliced decomposition of a program around a focus, which can be pieced back together to form a well-typed program with the same (or stronger) typing properties at the focus as some given query:
 
-\vspace{-0.5em}
 \begin{definition}[Type slices]
   \label{def:type-slice}
 A \textit{type slice} of $\mathit{Cls} : \ctxclass{\C}{\synmode\,\tau_p}{\Delta';\,\Gamma'}{\synmode\,\tau}$ and $D : \synthesis[\Delta';\,\Gamma']{e}{\tau}$ on $\upsilon \in \lfloor\tau\rfloor$, written $\syntypeslice{(\mathit{Cls},D)}{\upsilon}$, is a pair $((\kappa,\gamma),(\gamma_f,\varsigma)) \in \lfloor\C,\Gamma\rfloor \times \lfloor\Gamma',e\rfloor$ such that $(\gamma_f,\varsigma) : \synslice{D}{\upsilon}$, and $\ctxclass[\Delta;\,\gamma]{\kappa}{\synmode\,\psi}{\Delta';\,\gamma_f'}{\synmode\,\phi'}$ for some $\psi$, and $\gamma_f' \sqsupseteq \gamma_f$ such that $\synthesis[\Delta';\ \gamma_f']{\varsigma}{\phi'}$.
 \end{definition}
-\vspace{-0.5em}
 
-Importantly, the pair of slices forms a well-typed program: by context typing soundness, $\kappa[\varsigma]$ synthesises $\psi$. Then, a \textit{minimal} type slice is one in which the context $\kappa$ and the focused expression $\varsigma$ are jointly minimised alongside minimal external typing assumptions of the context typing $\gamma$. Notably, we do \textit{not} minimise the assumptions to the focused term, as its assumptions are now explicitly provided by the surrounding context (and $\gamma$).
+Importantly, the pair of slices forms a well-typed program: by context typing soundness (\cref{thm:plug-composition}), $\kappa[\varsigma]$ synthesises $\psi$. Then, a \textit{minimal} type slice is one in which the context $\kappa$ and the focused expression $\varsigma$ are jointly minimised alongside minimal external typing assumptions of the context typing $\gamma$. Notably, we do \textit{not} minimise the assumptions to the focused term, as its assumptions are now explicitly provided by the surrounding context (and $\gamma$).
 
 As slices can be inexact, efficiently calculating a minimal context providing sufficient assumptions to a minimal \textit{SynSlice} at the focus is non-trivial. The Hazel implementation instead closely approximates this by slicing the definition / annotation on each binding by its required type as per the minimal assumptions of the focused term. When each slice of these definitions is exact, the resulting type slice is minimal.
 
@@ -295,7 +290,7 @@ As we queried $\tau$ in the first projection then $\bigsqcup_{j=1}^m{T_j} = \tau
     ca/.style={font=\bfseries\footnotesize, inner sep=1pt},
     lf/.style={draw, rounded corners=1pt, inner sep=2pt, minimum width=5mm, minimum height=4mm, font=\small},
     kp/.style={draw=OliveGreen!60!black, fill=OliveGreen!18, line width=0.7pt},
-    dr/.style={draw=black!40, fill=black!4, text=black!50},
+    pk/.style={draw=OliveGreen!60!black, fill=OliveGreen!6, dashed},
     every node/.append style={font=\small},
     line cap=round]
 
@@ -330,9 +325,9 @@ As we queried $\tau$ in the first projection then $\bigsqcup_{j=1}^m{T_j} = \tau
 \node[ca] (cl) at ( 9.1, 0.0) {case};
 \node[ca] (cr) at (11.9, 0.0) {case};
 \node[lf, kp] (l1) at ( 8.4,-0.8) {$\ell_1$};
-\node[lf, dr] (l2) at ( 9.8,-0.8) {$\gap$};
+\node[lf, pk] (l2) at ( 9.8,-0.8) {$\ell_2$};
 \node[lf, kp] (l3) at (11.2,-0.8) {$\ell_3$};
-\node[lf, dr] (l4) at (12.6,-0.8) {$\gap$};
+\node[lf, pk] (l4) at (12.6,-0.8) {$\ell_4$};
 \draw (rt) -- (cl);
 \draw (rt) -- (cr);
 \draw (cl) -- (l1);
@@ -342,9 +337,11 @@ As we queried $\tau$ in the first projection then $\bigsqcup_{j=1}^m{T_j} = \tau
 \node[font=\scriptsize, text=BrickRed, anchor=south] at (rt.north) {$T_1 \sqcup T_3 = \tau$};
 \node[font=\footnotesize\itshape, text=gray!50!black, align=center] at (10.5,-1.7)
   {kept $J = \{x_1, x_3\}$};
-\node[font=\footnotesize, align=center] at (10.5,-2.8)
+\node[font=\footnotesize, align=center] at (10.5,-3.2)
   {$\ell_1 = (x_1,\; {1} \times \gap \times \gap \times \gap)$\\
-   $\ell_3 = (x_3,\; \gap \times \gap \times {1} \times \gap)$};
+   $\ell_2 = (\gap,\; \gap \times {1} \times \gap \times \gap)$\\
+   $\ell_3 = (x_3,\; \gap \times \gap \times {1} \times \gap)$\\
+   $\ell_4 = (\gap,\; \gap \times \gap \times \gap \times {1})$};
 \end{tikzpicture}
 \Description{Example set cover instance over a four-element universe with four sets, its encoding as four product types, and the corresponding tree of case expressions in which the two leaves for the minimum cover are retained.}
 \caption{NP-hardness of minimum-size slicing.}

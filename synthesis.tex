@@ -41,7 +41,7 @@ A \textit{synthesis slice} of $D : \synthesis{e}{\tau}$ on $\upsilon \in \lfloor
 
 Many such synthesis slices exist. In particular, the original program $(\Gamma, e)$ is necessarily a synthesis slice; and for $\synslice{D}{\gap}$, every slice of $(\Gamma, e)$ is a valid synthesis slice. To demonstrate the intuition here, consider the following example.
 
-\begin{exmp} For some arbitrary expression $\synthesis[]{f}{\mathit{Int} \funarr \mathit{Bool}}$. Querying $\upsilon = \mathit{Int} \funarr \gap$ on $f$ is asking ``why does $f$ take an $\mathit{Int}$?''. We may have many syntactic slices of $f$, some of which may be invalid, below supposes four slices $f_1, f_2, f_3, f_4$, of which only $f_1, f_2$ are valid:
+\begin{exmp} For some arbitrary expression $\synthesis[]{f}{\mathit{Int} \funarr \mathit{Bool}}$. Querying $\upsilon = \mathit{Int} \funarr \gap$ on $f$ is asking ``why does $f$ take an $\mathit{Int}$?''. We may have many syntactic slices of $f$, some of which may be invalid; below, suppose four slices $f_1, f_2, f_3, f_4$, of which only $f_1, f_2$ are valid:
 
 \[\begin{array}{l@{\qquad}l}
 \synthesis[]{f_1}{\mathit{Int} \funarr \mathit{Bool}} & \text{\textbf{valid:} explains the query, and more (the codomain)} \\
@@ -54,7 +54,7 @@ The third is \textit{incomparable} to $\upsilon$: it does not carry strictly les
 
 It is intentional that validity is \textit{not} an exact equality, as demonstrated by this counterexample:
 
-\begin{counterexample}[Non-Existence of all Exact Synthesis Slices]\label{lem:exact-not-exist}\leavevmode\\
+\begin{counterexample}[Non-Existence of Exact Synthesis Slices]\label{lem:exact-not-exist}\leavevmode\\
 Consider $x \mathbin{:} 1 \funarr 1 \vdash (x, x) \synmode (1 \funarr 1) \times (1 \funarr 1)$, and query $\upsilon = (1 \funarr \gap) \times (\gap \funarr 1)$.
 
 Any strictly smaller slice of either $x : 1 \funarr 1$ or $(x, x)$ synthesises an invalid type (\textbf{not} more or equally precise than $\upsilon$). Yet the original program synthesises $(1 \funarr 1) \times (1 \funarr 1)$, strictly more precise than $\upsilon$.
@@ -90,7 +90,7 @@ The set $\{\,s' : \synslice{D}{\upsilon} \mid s' \sqsubseteq s\,\}$ is nonempty 
 Consequently, any derivation $D$ has a minimal synthesis slice, as the original program is a trivial inhabitant of $\synslice{D}{\upsilon}$ for all $\upsilon$.
 \paragraph{A Brute-Force Algorithm via the DSGG} The proof above is not a practical algorithm. In practice, for any term, the list of maximal slices strictly less precise than a given term can be computed efficiently by omitting exactly \textit{one} leaf from the AST individually at each position.
 
-Starting from $s$, a brute-force algorithm picks the first maximal strict slice that satisfies the query and recurses; if none of the slices satisfy the query, then a minimal slice has been found, by the DSGG (\cref{thm:graduality-syn}). This is $\mathcal{O}(n \times T)$ time complexity where $n$ is the program size (assumptions included) and $T$ the type checking complexity. For the core calculus, type checking is linear in the size of the program and the types in the derivation $t$\footnote{Which may asymptotically exceed the program size.}, $T = \mathcal{O}(n + t)$, so finding a minimal slice is $\mathcal{O}(n\,(n+t))$.
+Starting from $s$, a brute-force algorithm picks the first maximal strict slice that satisfies the query and recurses; if none of the slices satisfy the query, then a minimal slice has been found, by the DSGG (\cref{thm:graduality-syn}). Leaves whose omission fails need never be re-tested, as by the DSGG they remain necessary in every smaller slice. This is $\mathcal{O}(n \times T)$ time complexity where $n$ is the program size (assumptions included) and $T$ the type checking complexity. For the core calculus, type checking is linear in the size of the program and the types in the derivation $t$\footnote{Which may asymptotically exceed the program size.}, $T = \mathcal{O}(n + t)$, so finding a minimal slice is $\mathcal{O}(n\,(n+t))$.
 
 See Figure~\ref{fig:syn-slice-existence} for an example lattice to descend through, stopping just before descending below the given query; all three minima are marked.
 
@@ -194,7 +194,7 @@ See Figure~\ref{fig:syn-slice-existence} for an example lattice to descend throu
 \caption{Monotonically descending minima $m_2, m_1, m_0$ for query refinements $\upsilon_2 \to \upsilon_1 \to \upsilon_0$, calculated by descending along the \textcolor{RoyalBlue!85!black}{highlighted} path.}
 \label{fig:syn-slice-refinement}
 \end{subfigure}
-\Description{Two Hasse diagrams of the same lattice of program slices paired with their synthesised types. The left diagram shades the region of slices valid for a query and marks its three minimal slices. The right diagram shows three nested regions for successively refined queries and highlights a descending path through one minimal slice for each.}
+\Description{Two Hasse diagrams of two similar lattices of program slices paired with their synthesised types. The left diagram shades the region of slices valid for a query and marks its three minimal slices. The right diagram shows three nested regions for successively refined queries and highlights a descending path through one minimal slice for each.}
 \caption{Two similar Hasse diagrams of program slices $\rho_i \in \lfloor P \rfloor$, ordered by {\color{latticecolor}strict program precision $\sqsubset$} (solid arrows), paired with corresponding synthesised types $\phi_i \in \lfloor \tau \rfloor$. Overlaid with precision relations on types ({\color{BrickRed}dashed arrows}).}
 \label{fig:syn-slices}
 \end{figure}
@@ -267,7 +267,7 @@ Then, upon joining the assumptions for the two slices, we must remove the assump
 As with products, this let expression synthesises some $\phi_2' \sqsupseteq \phi_2 \sqsupseteq \upsilon_2$, and we get a similar decomposition theorem; the remaining constructs are analogous.
 
 \begin{thmcase}[Binding Decomposition]\label{thm:min-def-decomp}
-Let $m : \minsynslice{\synr{let}\,D_1\,D_2}{\upsilon}$. Then there exists $\phi_1 \in \lfloor\tau_1\rfloor$ and minimal slices $m_1 : \minsynslice{D_1}{\phi_1}$ (synthesising some $\phi_1' \sqsupseteq \phi_1$) and $m_2 = (\gamma_2, \varsigma_2) : \minsynslice{D_2}{\upsilon}$ satisfying $\gamma_2(x) \sqsubseteq \phi_1'$, with $m = m_1 \mathbin{\mathsf{def}} m_2$.
+Let $m : \minsynslice{\synr{let}\,D_1\,D_2}{\upsilon}$. Then there exist $\phi_1 \in \lfloor\tau_1\rfloor$ and minimal slices $m_1 : \minsynslice{D_1}{\phi_1}$ (synthesising some $\phi_1' \sqsupseteq \phi_1$) and $m_2 = (\gamma_2, \varsigma_2) : \minsynslice{D_2}{\upsilon}$ satisfying $\gamma_2(x) \sqsubseteq \phi_1'$, with $m = m_1 \mathbin{\mathsf{def}} m_2$.
 \end{thmcase}
 
 \subsection{Contribution Slices}
@@ -281,7 +281,7 @@ Such a region can be uniquely expressed as the \textit{join} of all minimal slic
 \noindent
 \begin{minipage}[c]{0.60\linewidth}
 \begin{theorem}[Join Closure of Synthesis Slices]\label{thm:join-syn}
-For $\rho_1 = (\gamma_1, \varsigma_1) : \synslice{D}{\upsilon_1}$ and $\rho_2 = (\gamma_2, \varsigma_2) : \synslice{D}{\upsilon_2}$, then $\rho_1 \joinsyn \rho_2 : \synslice{D}{\upsilon_1 \sqcup \upsilon_2}$, with the joined slice taken pointwise: $(\gamma_1 \sqcup \gamma_2,\; \varsigma_1 \sqcup \varsigma_2)$.
+For $\rho_1 = (\gamma_1, \varsigma_1) : \synslice{D}{\upsilon_1}$ and $\rho_2 = (\gamma_2, \varsigma_2) : \synslice{D}{\upsilon_2}$, $\rho_1 \joinsyn \rho_2 : \synslice{D}{\upsilon_1 \sqcup \upsilon_2}$, with the joined slice taken pointwise: $(\gamma_1 \sqcup \gamma_2,\; \varsigma_1 \sqcup \varsigma_2)$.
 \end{theorem}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.36\linewidth}

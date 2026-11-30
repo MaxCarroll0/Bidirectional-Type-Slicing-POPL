@@ -15,14 +15,14 @@ The criterion is superficially similar to type slicing queries, with two signifi
 
 Galois slicing~\cite{Perera2012} is a lattice-theoretic approach to dynamic program slicing that has been applied and related to a wide range of calculi and user interfaces~\cite{Ricciotti2017,PereraGarg2016,PereraVis2022,AtkeyPerera2025}. Type slicing shares the foundational use of lattices and precision, but differs decisively in the lack of a \textit{Galois connection}. 
 
-In Perera's setting, a program evaluation lifts to a \textit{meet-preserving} map $\mathit{eval}_{\rho,e} : \lfloor \rho, e\rfloor \to \lfloor v\rfloor$ between the slice lattices of partial programs and partial values. By an adjoint functor theorem~\cite[Prop.~7.34]{DaveyPriestley}, such a map is the upper adjoint of a unique Galois connection, whose lower adjoint $\mathit{uneval}$ is the `backward slice function' sending a partial-value query to a \textit{least} program slice evaluating to it.
+In the setting of \citet{Perera2012}, a program evaluation lifts to a \textit{meet-preserving} map $\mathit{eval}_{\rho,e} : \lfloor \rho, e\rfloor \to \lfloor v\rfloor$ between the slice lattices of partial programs and partial values. By an adjoint functor theorem~\cite[Prop.~7.34]{DaveyPriestley}, such a map is the upper adjoint of a unique Galois connection, whose lower adjoint $\mathit{uneval}$ is the `backward slice function' sending a partial-value query to a \textit{least} program slice evaluating to it.
 
 For total type systems assigning unique types like the core calculus (\S\ref{sec:core-calculus}), the natural type-slicing analogue of $\mathit{eval}_{\rho,e}$ maps partial assumptions and expressions to partial types by type checking.
 \[
   \phi_D : \lfloor \Gamma, e \rfloor \to \lfloor \tau \rfloor
 \]
 
-However, this `forward map' $\phi_D$ is \textit{not meet-preserving} in general. Consider $D : \synthesis{(\mathbf{case}\;e\;\mathbf{of}\;x_1.\,e_1 \mid x_2.\,e_2)}{\tau}$ in which both branches independently synthesise the same type $\tau \sqsupset \gap$, and take the two slices $s_1$ keeping only the first branch and $s_2$ keeping only the second. Both are defined, yielding $\phi_D(s_1) = \phi_D(s_2) = \tau$, but their meet $s_1 \sqcap s_2$ omits both branches, giving $\phi_D(s_1 \sqcap s_2) = \gap \neq \tau = \phi_D(s_1) \sqcap \phi_D(s_2)$.
+However, this `forward map' $\phi_D$ is \textit{not meet-preserving} in general. Consider $D : \synthesis{(\mathbf{case}\;e\;\mathbf{of}\;x_1.\,e_1 \mid x_2.\,e_2)}{\tau}$ in which both branches independently synthesise the same type $\tau \sqsupset \gap$, and take the two slices $s_1$ keeping only the first branch and $s_2$ keeping only the second. Both are defined, yielding $\phi_D(s_1) = \phi_D(s_2) = \tau$, but their meet $s_1 \sqcap s_2$ omits both branches, giving $\phi_D(s_1 \sqcap s_2) = \gap \neq \tau = \phi_D(s_1) \sqcap \phi_D(s_2)$. Forcing a Galois connection by designating canonical branches sourcing redundant type information would hide, not solve, the aliasing and overflow issues (\S\ref{sec:product-revisited}, \S\ref{sec:fixed-point}) that derive from the presence of type joins.
 
 \subsection{Type Error Slicing}
 \label{sec:cmp-tes}
@@ -38,11 +38,11 @@ The scope also differs: type error slicing answers \emph{``why does this program
 \subsection{Type-Directed Slicing}
 \label{sec:cmp-type-directed}
 
-\citet{TypeDirectedSlicing} recently independently introduced \emph{type-directed slicing}, implemented for Java in the tool \textsc{Specimin}. Their slices serve the \emph{maintainers of a typechecker}, reducing a large program exhibiting a known bug to a small test case reproducing it.
+\citet{TypeDirectedSlicing} recently and independently introduced \emph{type-directed slicing}, implemented for Java in the tool \textsc{Specimin}. Their slices serve the \emph{maintainers of a typechecker}, reducing a large program exhibiting a known bug to a small test case reproducing it.
 
 Given a target program element and a typechecker specified by its type rules, a type-directed slicer statically computes a smaller program on which the typechecker behaves identically at the target: essentially type slicing restricted to maximal queries (no partial queries). However, the approach, theory, and proofs differ greatly, as do the languages considered, with ours extending to bidirectionally inferred types, applying to programs with fewer annotations and better support for first-class functions. On the other hand, their work applies in practice to a wider range of analyses, including exceptions, crashes, and nullness analysis.
 
-Their work was empirically evaluated on historical bugs of \texttt{javac}, NullAway~\cite{NullAway}, and the Checker Framework~\cite{CheckerFramework}, suggesting our theory is similarly applicable to such real world use cases; conversely, partial queries may be a worthwhile extension to their tools, especially when a type checker produces multiple cascading bugs.
+Their work was empirically evaluated on historical bugs of \texttt{javac}, NullAway~\cite{NullAway}, and the Checker Framework~\cite{CheckerFramework}, suggesting our theory is similarly applicable to such real-world use cases; conversely, partial queries may be a worthwhile extension to their tools, especially when a type checker produces multiple cascading bugs.
 
 \subsection{Other Type Debuggers \& Type Explanation Systems}
 \label{sec:cmp-debuggers}

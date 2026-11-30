@@ -323,6 +323,7 @@
 \newcommand{\masterthmnum}{??}
 \renewcommand{\thesubthm}{\masterthmnum.\arabic{subthm}}
 \newcommand{\mastercases}{%
+  \refstepcounter{theorem}%
   \xdef\masterthmnum{\thetheorem}%
   \setcounter{subthm}{0}%
 }
