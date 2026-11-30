@@ -9,8 +9,8 @@ $dvi_mode = 0;
 # pdfLaTeX: redefine the "pdflatex" command itself to run lualatex.
 $pdflatex = 'lualatex %O %S';
 
-# Build against the repo's vendored acmart 2.19 (vendor/acmart) ahead of
+# Build against the repo's vendored acmart 2.21 (vendor/acmart-2.21) ahead of
 # whatever the local TeX Live ships, so the class and bst are byte-identical
 # on every machine (system TeX Live, Overleaf, the Nix flake, CI).
-ensure_path('TEXINPUTS', './vendor/acmart//');
-ensure_path('BSTINPUTS', './vendor/acmart//');
+ensure_path('TEXINPUTS', './vendor/acmart-2.21//');
+ensure_path('BSTINPUTS', './vendor/acmart-2.21//');
